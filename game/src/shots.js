@@ -54,8 +54,12 @@ export function stageShot(name, race) {
       const inZone = race.player.lap === 2
         && race.player.progress > apex - 20 && race.player.progress < apex + 60;
       if (inZone && race.tireMarks.length > 10) {
-        // Frame the whole hairpin, not just the car: apex + approach + exit.
-        race.camera = { x: 300, y: 440, zoom: 1.0 };
+        // Tight on the apex, not the whole west leg: the player car renders
+        // 2.0x larger than v1 (zoom 1.0 -> 2.0) while the U-bend — both legs
+        // and the apex — stays in frame around the drifting player. The pose
+        // fires ~20 m before the apex, so the bend (y 270..520) fits inside
+        // the 360 m-tall frame with margin top and bottom.
+        race.camera = { x: race.player.x, y: race.player.y, zoom: 2.0 };
         return { screen: race.screen, best: race.bestLap };
       }
       if (race.screen === 'finish') break;
@@ -105,7 +109,10 @@ export function stageShot(name, race) {
         }
         race.camera.x = (race.player.x + (rival ? rival.x : race.player.x)) / 2;
         race.camera.y = (race.player.y + (rival ? rival.y : race.player.y)) / 2;
-        race.camera.zoom = 1.35;
+        // 1.35 -> 2.2: both duel cars render ~1.63x larger. The pose fires
+        // ~60 m past the start line, so the checkered line stays in frame
+        // left of the cars at this zoom.
+        race.camera.zoom = 2.2;
         return { screen: race.screen, best: race.bestLap };
       }
       if (race.screen === 'finish') break;
