@@ -37,7 +37,7 @@ export function stageShot(name, race) {
   if (shot === 'grid') {
     // Countdown, all three red lights lit, cars on the grid.
     race.countdown = 2.5;
-    race.camera = { x: 700, y: 754, zoom: 1.35 };
+    race.camera = { x: 700, y: 754, zoom: 2.0 };
     return { screen: race.screen, best: race.bestLap };
   }
 
@@ -55,11 +55,11 @@ export function stageShot(name, race) {
         && race.player.progress > apex - 20 && race.player.progress < apex + 60;
       if (inZone && race.tireMarks.length > 10) {
         // Tight on the apex, not the whole west leg: the player car renders
-        // 2.0x larger than v1 (zoom 1.0 -> 2.0) while the U-bend — both legs
+        // larger than v1 (zoom 2.0 -> 2.6) while the U-bend — both legs
         // and the apex — stays in frame around the drifting player. The pose
         // fires ~20 m before the apex, so the bend (y 270..520) fits inside
-        // the 360 m-tall frame with margin top and bottom.
-        race.camera = { x: race.player.x, y: race.player.y, zoom: 2.0 };
+        // the ~277 m-tall frame with margin top and bottom.
+        race.camera = { x: race.player.x, y: race.player.y, zoom: 2.6 };
         return { screen: race.screen, best: race.bestLap };
       }
       if (race.screen === 'finish') break;
@@ -109,10 +109,10 @@ export function stageShot(name, race) {
         }
         race.camera.x = (race.player.x + (rival ? rival.x : race.player.x)) / 2;
         race.camera.y = (race.player.y + (rival ? rival.y : race.player.y)) / 2;
-        // 1.35 -> 2.2: both duel cars render ~1.63x larger. The pose fires
+        // 2.2 -> 3.0: both duel cars render ~1.36x larger. The pose fires
         // ~60 m past the start line, so the checkered line stays in frame
         // left of the cars at this zoom.
-        race.camera.zoom = 2.2;
+        race.camera.zoom = 3.0;
         return { screen: race.screen, best: race.bestLap };
       }
       if (race.screen === 'finish') break;
@@ -132,13 +132,13 @@ export function stageShot(name, race) {
     if (drive(race, attempt.f, 18000, attempt.brave) && race.results && race.results.position === 2) {
       race.camera.x = race.player.x;
       race.camera.y = race.player.y;
-      race.camera.zoom = 1.3;
+      race.camera.zoom = 1.9;
       return { screen: race.screen, best: race.bestLap };
     }
   }
   // No factor landed P2: keep the last full race as-is rather than faking it.
   race.camera.x = race.player.x;
   race.camera.y = race.player.y;
-  race.camera.zoom = 1.3;
+  race.camera.zoom = 1.9;
   return { screen: race.screen, best: race.bestLap };
 }

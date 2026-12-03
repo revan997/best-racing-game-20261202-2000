@@ -10,7 +10,7 @@ import { lapProgress, nearestTrackDistance, trackPointAt } from './track.js';
 export { CAR_DEFS } from './config.js';
 
 /** Car length/width in metres (stylised: bigger than real life so the cars read). */
-export const CAR_SIZE = { length: 16, width: 8 };
+export const CAR_SIZE = { length: 22, width: 11 };
 
 function wrapAngle(a) {
   while (a > Math.PI) a -= Math.PI * 2;

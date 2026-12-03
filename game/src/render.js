@@ -163,13 +163,13 @@ function drawCar(ctx, car, zoom) {
   // Player marker: white ring + name tag, so the eye finds Comet at once.
   if (car.isPlayer) {
     ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 1.6 / s;
+    ctx.lineWidth = 2.4 / s;
     ctx.beginPath();
     ctx.arc(0, 0, L * 0.62, 0, Math.PI * 2);
     ctx.stroke();
     ctx.rotate(-car.angle);
     ctx.fillStyle = '#ffffff';
-    ctx.font = `bold ${Math.max(11, 13 / s)}px ${FONT}`;
+    ctx.font = `bold ${Math.max(13, 16 / s)}px ${FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText('YOU', 0, -Wid * 0.95);
   }
@@ -265,10 +265,22 @@ function drawWorld(ctx, race) {
   ctx.fillRect(480, 668, 460, 26);
   ctx.fillStyle = '#7c8794';
   for (let gx = 490; gx < 930; gx += 18) ctx.fillRect(gx, 672, 12, 18);
+  // Boats moored off the beach (fixed positions).
+  for (const [bx, by] of [[980, 880], [1150, 920], [700, 905]]) {
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.moveTo(bx - 12, by);
+    ctx.lineTo(bx + 12, by);
+    ctx.lineTo(bx, by + 7);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ff5a4e';
+    ctx.fillRect(bx - 1, by - 12, 2, 12);
+  }
   ctx.fillStyle = '#2f7fe0';
   ctx.font = `bold 15px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.fillText('CORAL COAST GRANDSTAND', 710, 662);
+  ctx.fillText('CORAL COAST GRANDSTAND', 710, 712);
 
   drawTrack(ctx, race);
 
@@ -323,19 +335,23 @@ function drawWorld(ctx, race) {
     }
   }
 
-  // Speed lines at 200+ km/h: streaks past the camera edges.
+  // Speed lines at 200+ km/h: streaks past the camera edges only (never
+  // across the middle of the frame, where they read as scratches).
   const kmh = race.player.speed * 3.6;
-  if (race.screen === 'race' && kmh > 195) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+  if (race.screen === 'race' && kmh > 200) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
     ctx.lineWidth = 2;
-    const n = Math.floor((kmh - 195) / 6);
+    const n = Math.min(6, Math.floor((kmh - 200) / 5));
+    const vw = Math.max(1, view.x1 - view.x0);
+    const vh = Math.max(1, view.y1 - view.y0);
     for (let i = 0; i < n; i++) {
-      const sx = view.x0 + ((i * 173 + 40) % Math.max(1, view.x1 - view.x0));
-      const sy = view.y0 + ((i * 97 + 20) % Math.max(1, view.y1 - view.y0));
-      const len = 26 + (i % 3) * 10;
+      const left = i % 2 === 0;
+      const sx = left ? view.x0 + 8 + ((i * 37) % 46) : view.x1 - 8 - ((i * 41) % 46);
+      const sy = view.y0 + ((i * 113 + 30) % vh);
+      const len = 24 + (i % 3) * 8;
       ctx.beginPath();
       ctx.moveTo(sx, sy);
-      ctx.lineTo(sx - len, sy + len * 0.25);
+      ctx.lineTo(sx + (left ? len : -len), sy + len * 0.2);
       ctx.stroke();
     }
   }
